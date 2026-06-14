@@ -1,0 +1,51 @@
+# WT32-ETH01 / Olimex APA102 installation — device inventory for animate.py
+# ---------------------------------------------------------------------------
+# One row per controller. Columns (comma-separated):
+#
+#   1) mac          Device MAC, 6 bytes hex. Accepts AA:BB:CC:DD:EE:FF,
+#                   AA-BB-..., or aabbccddeeff. This is the per-packet target
+#                   filter — every packet is broadcast and only the matching
+#                   board acts on it, so no IP column is needed.
+#   2) group        Segment group label (A..E). Informational / filtering only.
+#   3) index        Controller sequence index along the installation path
+#                   (1..21). The animation orders strips by this (see
+#                   direction.order_by in config_animation.json).
+#   4) orientation  Physical strip wiring vs. the path direction.
+#                       0 = normal  (LED 0 on the upstream / low-distance end)
+#                       1 = reverse (LED 0 on the downstream / high-distance end)
+#                   This flips the firmware `reverse` byte so the trail head
+#                   always enters each strip from the upstream side.
+#   5) distance_m   Spacing in metres. With distance_mode="relative" (default)
+#                   this is the pitch from the PREVIOUS strip (in index order)
+#                   to this one. With distance_mode="absolute" it is the
+#                   strip's absolute position from a common origin. Blank =
+#                   geometry.default_distance_m (2.321 m). The strips are 2 m
+#                   of LEDs each, so 2.321 m default leaves a ~0.321 m gap.
+#
+# Lines starting with '#' and blank lines are ignored. Fill in the real MACs
+# (from `py -3 discover_devices.py`) plus your measured indexes / distances /
+# orientations. Row 1 below is the one known live device; the rest are7
+# placeholders for you to complete.
+#
+# mac,               group, index, orientation, distance_m
+20:E7:C8:6C:8B:93,   E,     1,     0,           2.321
+20:E7:C8:6C:98:AB,   E,     2,     1,           2.321
+20:E7:C8:6D:55:9B,   E,     3,     1,           2.321
+20:E7:C8:6C:7D:F3,   E,     4,     1,           2.321
+20:E7:C8:6C:98:BF,   E,     5,     1,           2.321
+20:E7:C8:6D:56:43,   D,     6,     1,           2.321
+28:05:A5:49:4D:F3,   D,     7,     1,           2.321
+20:E7:C8:6C:98:6F,   D,     8,     1,           2.321
+20:E7:C8:6D:4E:BB,   D,     9,     1,           2.321
+20:E7:C8:6C:98:97,   C,     10,    1,           2.321
+20:E7:C8:6C:98:BB,   C,     11,    0,           2.321
+20:E7:C8:6D:4E:87,   C,     12,    0,           2.321
+20:E7:C8:6D:56:77,   C,     13,    0,           2.321
+28:05:A5:4D:ED:9F,   B,     14,    0,           2.321
+28:05:A5:49:4E:4F,   B,     15,    0,           2.321
+20:E7:C8:6D:55:AB,   B,     16,    0,           2.321
+20:E7:C8:6C:97:CB,   B,     17,    1,           2.321
+20:E7:C8:6C:7D:E3,   A,     18,    1,           2.321
+20:E7:C8:6C:97:FF,   A,     19,    1,           2.321
+20:E7:C8:6C:97:B7,   A,     20,    1,           2.321
+28:05:A5:4B:49:DB,   A,     21,    1,           2.321

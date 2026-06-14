@@ -1,0 +1,107 @@
+{
+  "_comment": "Animation config for animate.py. Drives a continuous trail across the whole installation by triggering each strip\u0027s own trail with a calculated delay. Keys beginning with \u0027_\u0027 are comments and are ignored by the loader.",
+  "devices_csv": "devices.csv",
+  "network": {
+    "_comment": "Trail packets are sent to port 1000. With broadcast=true the target_ip should be the subnet broadcast (255.255.255.255 = limited broadcast, reaches every node on the local segment); each board acts only on packets whose MAC prefix matches its own, so one broadcast addresses all strips. Set broadcast=false \u002B a unicast target_ip only if your switch blocks broadcast and you instead rely on the per-row MAC (still filtered).",
+    "target_ip": "192.168.1.255",
+    "port_trail": 1000,
+    "broadcast": true,
+    "_comment_repeat": "UDP is best-effort, so each trigger is sent repeat_count times spaced repeat_gap_ms apart. Keep repeat_count*repeat_gap_ms \u003C 50 ms: the firmware de-duplicates identical packets within a 50 ms window (DEDUP_WINDOW_MS), so the redundant copies are dropped on arrival and never double-trigger \u2014 they exist purely to survive packet loss.",
+    "repeat_count": 3,
+    "repeat_gap_ms": 6
+  },
+  "geometry": {
+    "_comment": "Physical strip facts. strip_leds and strip_length_m describe one segment (288 LEDs over 2.0 m). default_distance_m is the start-to-start pitch used for any CSV row with a blank distance column.",
+    "strip_leds": 288,
+    "strip_length_m": 2,
+    "default_distance_m": 2.321,
+    "_comment_distance_mode": "How to read the CSV distance_m column. \u0027relative\u0027 (default) = pitch from the previous strip (in order) to this one; positions accumulate. \u0027absolute\u0027 = each strip\u0027s position measured from one common origin.",
+    "distance_mode": "relative"
+  },
+  "timing": {
+    "_comment_fps": "MUST equal the firmware\u0027s TARGET_FPS in config.h, because that is the rate at which the firmware advances the trail window and therefore sets the real trail velocity. The flashed firmware is currently 360. You mentioned 320 \u2014 set whichever matches the firmware actually running, or the inter-strip delays will drift and the trail will not stay continuous.",
+    "firmware_fps": 360
+  },
+  "trail": {
+    "_comment": "Trail packet parameters (port 1000 body). Each strip plays this same trail; the per-strip delay is what stitches them into one moving comet. \u0027total\u0027 is the comet length in pixels (144 px = 1.0 m, comfortably longer than the ~0.321 m inter-strip gap so the comet visually bridges it). \u0027speed\u0027 is the firmware pacing-curve index: 0..15 = slow half (1 px every 16-speed frames), \u003E=15 = fast half (speed-14 px/frame); speed 15 = 1 px/frame crossover. \u0027reverse\u0027 is NOT set here \u2014 animate.py computes it per strip from the CSV orientation column and the direction block below.",
+    "total": 2900,
+    "buildup": 255,
+    "falloff": 255,
+    "black": 0,
+    "white": 255,
+    "speed": 8
+  },
+  "direction": {
+    "_comment_order_by": "Field used to order the strips along the path. \u0027index\u0027 (default) uses the CSV index column.",
+    "order_by": "index",
+    "_comment_travel": "\u0027forward\u0027 = trail runs from low index to high index; \u0027reverse\u0027 = high to low. Flipping this also flips the per-strip entry side automatically.",
+    "travel": "forward",
+    "_comment_reverse_byte": "The firmware \u0027reverse\u0027 byte to use for a normally-wired strip (CSV orientation=0) travelling forward. The final byte sent per strip = forward_reverse_byte XOR orientation XOR (travel==\u0027reverse\u0027). If the very first strip\u0027s comet runs the wrong way during a test, flip this 0\u003C-\u003E1.",
+    "forward_reverse_byte": 0
+  },
+  "playback": {
+    "_comment": "loop=false fires the whole installation once per SPACE press. loop=true keeps repeating the sweep every loop_period_s until you press SPACE again (or q to quit). loop_period_s should be \u003E= the total sweep duration animate.py prints at startup.",
+    "loop": false,
+    "loop_period_s": 6.0
+  },
+  "modes": {
+    "_comment": "Day/night automation, used by the C# TrailTriggerApp (animate.py ignores this block). DAY = interactive: motion fires the \u0027day\u0027 trail on a dark strip. NIGHT = public passage light: motion fires the \u0027night\u0027 trail, whose black\u003E0 holds every strip at a steady glow between triggers. Boundary trails (\u0027day_to_night\u0027 at civil dusk, \u0027night_to_day\u0027 at civil dawn, \u0027shutdown\u0027 at shutdown_time) play once on the transition. After shutdown the strip is dimmed but still motion-responsive (the \u0027late_night\u0027 trail) until civil dawn. Twilight is computed offline from latitude/longitude \u2014 no internet needed.",
+    "enabled": true,
+    "_comment_location": "GPS location (decimal degrees, \u002BN/\u002BE) and IANA/Windows timezone used for civil-twilight \u002B shutdown scheduling. Default = Prague. timezone_id accepts a Windows id (\u0027Central Europe Standard Time\u0027) or an IANA id (\u0027Europe/Prague\u0027); the app tries both.",
+    "latitude": 50.0755,
+    "longitude": 14.4378,
+    "timezone_id": "Central Europe Standard Time",
+    "_comment_shutdown": "Local wall-clock time (HH:mm) at which the shutdown trail runs and the installation enters its dimmed late-night state.",
+    "shutdown_time": "22:29",
+    "brightness":"30%",
+    "_comment_trails": "Each entry is a full trail (same fields as the top-level \u0027trail\u0027 block). black = the idle glow each strip rests at after the sweep: 0 = dark, \u003E0 = lit passage. Tune day/night brightness independently here.",
+    "day": {
+      "total": 2900,
+      "buildup": 255,
+      "falloff": 255,
+      "black": 0,
+      "white": 255,
+      "speed": 8
+    },
+    "night": {
+      "total": 2900,
+      "buildup": 255,
+      "falloff": 255,
+      "black": 24,
+      "white": 200,
+      "speed": 8
+    },
+    "day_to_night": {
+      "total": 2900,
+      "buildup": 400,
+      "falloff": 800,
+      "black": 24,
+      "white": 180,
+      "speed": 6
+    },
+    "night_to_day": {
+      "total": 2900,
+      "buildup": 400,
+      "falloff": 800,
+      "black": 0,
+      "white": 220,
+      "speed": 6
+    },
+    "shutdown": {
+      "total": 2900,
+      "buildup": 400,
+      "falloff": 1200,
+      "black": 6,
+      "white": 120,
+      "speed": 5
+    },
+    "late_night": {
+      "total": 2900,
+      "buildup": 255,
+      "falloff": 255,
+      "black": 6,
+      "white": 96,
+      "speed": 8
+    }
+  }
+}
