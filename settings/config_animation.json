@@ -63,7 +63,23 @@
       "white": 255,
       "speed": 8
     },
+    "day_auto": {
+      "total": 2900,
+      "buildup": 0,
+      "falloff": 255,
+      "black": 0,
+      "white": 255,
+      "speed": 13
+    },
     "night": {
+      "total": 2900,
+      "buildup": 255,
+      "falloff": 255,
+      "black": 24,
+      "white": 200,
+      "speed": 8
+    },    
+    "night_auto": {
       "total": 2900,
       "buildup": 255,
       "falloff": 255,

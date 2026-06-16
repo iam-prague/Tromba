@@ -273,6 +273,7 @@ def send_to_all(sock, devices, build_body, port, target_ip, repeats, gap_s, dry)
     for r in range(max(1, repeats)):
         for mac, _ in devices:
             pkt = build_body(mac)
+            time.sleep(gap_s)
             if not dry:
                 try:
                     sock.sendto(pkt, (target_ip, port))
