@@ -52,7 +52,7 @@
     "longitude": 14.4378,
     "timezone_id": "Central Europe Standard Time",
     "_comment_shutdown": "Local wall-clock time (HH:mm) at which the shutdown trail runs and the installation enters its dimmed late-night state.",
-    "shutdown_time": "22:29",
+    "shutdown_time": "01:00",
     "brightness":"30%",
     "_comment_trails": "Each entry is a full trail (same fields as the top-level \u0027trail\u0027 block). black = the idle glow each strip rests at after the sweep: 0 = dark, \u003E0 = lit passage. Tune day/night brightness independently here.",
     "day": {
